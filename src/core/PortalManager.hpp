@@ -24,7 +24,6 @@
 #include "linux-dmabuf-v1.hpp"
 #include "wlr-foreign-toplevel-management-unstable-v1.hpp"
 #include "wlr-screencopy-unstable-v1.hpp"
-#include "hyprland-input-capture-v1.hpp"
 #include "wlr-virtual-pointer-unstable-v1.hpp"
 #include "virtual-keyboard-unstable-v1.hpp"
 
