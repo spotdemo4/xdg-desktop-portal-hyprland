@@ -59,7 +59,7 @@ pkg_check_modules(
   deps
   REQUIRED
   IMPORTED_TARGET
-  dbus-1
+  libeis-1.0
   wayland-client
   wayland-protocols>=1.39
   libpipewire-0.3>=1.1.82
@@ -95,13 +95,12 @@ if(NOT EXISTS
     "Workspace capture requires a hyprland-protocols revision containing this protocol.")
 endif()
 
-pkg_search_module(UUID REQUIRED uuid)
 file(GLOB_RECURSE SRCFILES CONFIGURE_DEPENDS "src/*.cpp")
 add_executable(xdg-desktop-portal-hyprland ${SRCFILES})
 target_include_directories(xdg-desktop-portal-hyprland PRIVATE "src/" "protocols/")
 target_link_libraries(
   xdg-desktop-portal-hyprland PRIVATE rt PkgConfig::SDBUS Threads::Threads
-                                      PkgConfig::deps ${UUID_LIBRARIES})
+                                      PkgConfig::deps)
 
 if(BUILD_TESTING)
   add_executable(xdph-file-chooser-data-test tests/FileChooserDataTest.cpp
