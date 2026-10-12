@@ -66,13 +66,16 @@ dbUasv CScreencopyPortal::onSelectSources(sdbus::ObjectPath requestHandle, sdbus
     static auto* const* PCURSORMODE = (Hyprlang::INT* const*)g_pPortalManager->m_sConfig.config->getConfigValuePtr("screencopy:cursor_mode")->getDataStaticPtr();
 
     if (!PSESSION) {
+        // an error reply instead of a throw, which aborts the portal
         Debug::log(ERR, "[screencopy] SelectSources: no session found??");
-        throw sdbus::Error{sdbus::Error::Name{"NOSESSION"}, "No session found"};
-        return {1, {}};
+        return {2, {}};
     }
 
     if (PSESSION->appid != appID)
         return {2, {}};
+
+    if (PSESSION->restoreData && !options.contains("restore_data"))
+        options["restore_data"] = *PSESSION->restoreData;
 
     if (**PCURSORMODE == HIDDEN || **PCURSORMODE == EMBEDDED) {
         PSESSION->cursorMode = **PCURSORMODE;
@@ -187,7 +190,8 @@ dbUasv CScreencopyPortal::onSelectSources(sdbus::ObjectPath requestHandle, sdbus
         }
     }
 
-    PSESSION->selection = SHAREDATA;
+    PSESSION->selection       = SHAREDATA;
+    PSESSION->sourcesSelected = SHAREDATA.type != TYPE_INVALID;
 
     return {SHAREDATA.type == TYPE_INVALID ? 1 : 0, {}};
 }
@@ -204,8 +208,7 @@ dbUasv CScreencopyPortal::onStart(sdbus::ObjectPath requestHandle, sdbus::Object
 
     if (!PSESSION) {
         Debug::log(ERR, "[screencopy] Start: no session found??");
-        throw sdbus::Error{sdbus::Error::Name{"NOSESSION"}, "No session found"};
-        return {1, {}};
+        return {2, {}};
     }
 
     if (PSESSION->appid != appID)
@@ -283,6 +286,30 @@ dbUasv CScreencopyPortal::onStart(sdbus::ObjectPath requestHandle, sdbus::Object
     options["streams"] = sdbus::Variant{streams};
 
     return {0, options};
+}
+
+void CScreencopyPortal::addRemoteDesktopSession(sdbus::ObjectPath requestHandle, sdbus::ObjectPath sessionHandle, std::string appID) {
+    g_pPortalManager->m_sHelpers.toplevel->activate();
+
+    Debug::log(LOG, "[screencopy] New remote desktop session {}", sessionHandle.c_str());
+
+    const Hyprutils::Memory::CWeakPointer<SSession> PSESSION = m_vSessions.emplace_back(Hyprutils::Memory::makeUnique<SSession>(appID, requestHandle, sessionHandle));
+    PSESSION->self                                           = PSESSION;
+}
+
+void CScreencopyPortal::removeRemoteDesktopSession(sdbus::ObjectPath sessionHandle) {
+    const auto PSESSION = getSession(sessionHandle);
+    if (!PSESSION)
+        return;
+
+    if (PSESSION->sharingData.active) {
+        m_pPipewire->destroyStream(PSESSION);
+        PSESSION->sharingData.active = false;
+        Debug::log(LOG, "[screencopy] Stream destroyed");
+    }
+    Debug::log(LOG, "[screencopy] Remote desktop session {} destroyed", sessionHandle.c_str());
+
+    g_pPortalManager->m_sHelpers.toplevel->deactivate();
 }
 
 static bool waitForCaptureConstraints(wl_display* display, const std::function<bool()>& complete) {
