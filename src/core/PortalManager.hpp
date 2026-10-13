@@ -13,6 +13,7 @@
 #include "../portals/InputCapture.hpp"
 #include "../portals/FileChooser.hpp"
 #include "../portals/RemoteDesktop.hpp"
+#include "../portals/Clipboard.hpp"
 #include "../shared/ToplevelManager.hpp"
 #include "../shared/ToplevelMappingManager.hpp"
 #include "../shared/WorkspaceTracker.hpp"
@@ -45,6 +46,7 @@ class CCZxdgOutputManagerV1;
 class CCZxdgOutputV1;
 class CCExtImageCopyCaptureManagerV1;
 class CCHyprlandWorkspaceImageCaptureSourceManagerV1;
+class CCExtDataControlManagerV1;
 
 struct SOutput {
     SOutput(SP<CCWlOutput>);
@@ -102,6 +104,7 @@ class CPortalManager {
         std::unique_ptr<CInputCapturePortal>    inputCapture;
         std::unique_ptr<CFileChooserPortal>     fileChooser;
         std::unique_ptr<CRemoteDesktopPortal>   remoteDesktop;
+        std::unique_ptr<CClipboardPortal>       clipboard;
     } m_sPortals;
 
     struct {
@@ -121,6 +124,7 @@ class CPortalManager {
         SP<CCZwpLinuxDmabufV1>                             linuxDmabuf;
         SP<CCZwpLinuxDmabufFeedbackV1>                     linuxDmabufFeedback;
         SP<CCZxdgOutputManagerV1>                          xdgOutputManager;
+        SP<CCExtDataControlManagerV1>                      dataControlMgr;
         SP<CCWlShm>                                        shm;
         gbm_bo*                                            gbm       = nullptr;
         gbm_device*                                        gbmDevice = nullptr;
