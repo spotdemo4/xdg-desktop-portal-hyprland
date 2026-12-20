@@ -1,0 +1,40 @@
+name: check
+
+# A port of upstream's .github/workflows/nix-build.yaml to this fork's runners: nix build, with
+# Hyprland's binary cache. Upstream's job calls a reusable workflow in hyprwm/actions on GitHub,
+# which Forgejo can't run. vouch-prs.yml, which gates pull requests to upstream, isn't ported.
+#
+# Having a .forgejo/workflows directory also stops Forgejo from running .github/workflows, which
+# is upstream's and stays as it is.
+on:
+  push:
+    branches: ["master", "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+# A pull request's newer push replaces its running checks; pushes queue.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  nix:
+    name: nix build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      # The flake has no nixConfig, so the cache comes from here, as upstream passes it to
+      # nix build.
+      - name: Initialize
+        uses: spotdemo4/nix-init@c9570b75a15fdea8a25391b0ba71b22283b75128 # v1.88.0
+        with:
+          github_token: ${{ secrets.GH_TOKEN }}
+          config: |
+            extra-substituters = https://hyprland.cachix.org
+            extra-trusted-public-keys = hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc=
+
+      - name: Build
+        run: nix build --print-build-logs
