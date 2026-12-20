@@ -1,22 +1,23 @@
-# xdg-desktop-portal-hyprland
+# xdg-desktop-portal-hyprland (fork)
 
-An [XDG Desktop Portal](https://github.com/flatpak/xdg-desktop-portal) backend
-for Hyprland.
+[![upstream](https://img.shields.io/endpoint?url=https%3A%2F%2Ftrev.zip%2Fforks%2F.profile%2Fraw%2Fbranch%2Fstatus%2Fxdg-desktop-portal-hyprland.json)](https://trev.zip/forks/.profile/src/branch/status/xdg-desktop-portal-hyprland.md)
+[![check](https://trev.zip/forks/xdg-desktop-portal-hyprland/actions/workflows/check.yml/badge.svg?branch=master&label=check)](https://trev.zip/forks/xdg-desktop-portal-hyprland/actions?workflow=check.yml)
 
 > [!NOTE]
 > This is a fork of
 > [hyprwm/xdg-desktop-portal-hyprland](https://github.com/hyprwm/xdg-desktop-portal-hyprland)
 > that adds the RemoteDesktop and Clipboard portals, so that remote desktop
-> clients can control the desktop and share its clipboard. It's kept rebased on
-> upstream's `main`.
+> clients can control the desktop and share its clipboard. Upstream's own README
+> follows below the line.
 
-## Branches
+## Changes
 
-| Branch                   | Contents                                                                  |
-| ------------------------ | ------------------------------------------------------------------------- |
-| `master`                 | upstream `main`, with both of the branches below and this README          |
-| `feature/remote-desktop` | the RemoteDesktop portal, on top of upstream `main`                       |
-| `feature/clipboard`      | the Clipboard portal, on top of `feature/remote-desktop`, which it needs  |
+Each portal is on its own branch:
+
+| Branch                                                                                                           | Adds                                                                     | Upstream PR |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------- |
+| [`feature/remote-desktop`](https://trev.zip/forks/xdg-desktop-portal-hyprland/src/branch/feature/remote-desktop) | the RemoteDesktop portal, on top of upstream `main`                      | none yet    |
+| [`feature/clipboard`](https://trev.zip/forks/xdg-desktop-portal-hyprland/src/branch/feature/clipboard)           | the Clipboard portal, on top of `feature/remote-desktop`, which it needs | none yet    |
 
 ### `feature/remote-desktop`
 
@@ -40,6 +41,25 @@ told when it changes, and put their own content on it for apps to paste.
 
 It shares the seat's clipboard through `ext_data_control_manager_v1`, which
 Hyprland has. Without it, the clipboard isn't enabled for any session.
+
+## Using it
+
+Build and install `master` as upstream's instructions below describe. They
+already list the dependencies the portals add, and clone this fork.
+
+## Maintenance
+
+- `feature/remote-desktop` is kept rebased on upstream's `main`, and
+  `feature/clipboard` on `feature/remote-desktop`.
+- `master` is `feature/clipboard` with the commits that add this README and the
+  Forgejo check (`.forgejo/workflows/check.yml`) on top.
+
+---
+
+# xdg-desktop-portal-hyprland
+
+An [XDG Desktop Portal](https://github.com/flatpak/xdg-desktop-portal) backend
+for Hyprland.
 
 ## Installing
 
